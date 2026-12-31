@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ナンコ大会 速報</title>
+<style>body{margin:0;background:#1a100b;color:#fff;font-family:sans-serif;padding:12px;text-align:center}h1{font-size:1.2rem;color:#e0b25c}h2{font-size:1rem;margin:20px 0 6px;color:#e0b25c}
+.m{display:flex;align-items:center;gap:8px;max-width:480px;margin:6px auto}.m i{font-style:normal;font-size:.75rem;width:3.5em}.m span{flex:1;padding:10px 4px;border:1px solid #6d5030;border-radius:8px;font-weight:700}
+.m span.w{background:#e0b25c;color:#1a100b}.m span.l{opacity:.45}#champ{font-size:2rem;font-weight:800;color:#ffd54a}#st{font-size:.75rem;opacity:.7}</style></head><body>
+<h1 id="title">ナンコ大会 速報</h1><div id="st">接続中…</div><div id="champ"></div><div id="list"></div>
+<script>
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);e.className=c||'';e.textContent=x||'';return e;};
+function show(d){
+  $('list').textContent='';$('champ').textContent='';
+  if(!d){$('st').textContent='大会が始まるまでお待ちください';return;}
+  $('title').textContent=d.title;
+  $('st').textContent='更新 '+new Date(d.at).toLocaleTimeString('ja-JP');
+  if(d.champ)$('champ').textContent='🏆 優勝 '+d.champ;
+  (d.sec||[]).forEach(s=>{
+    $('list').append(el('h2','',s.name));
+    (s.m||[]).forEach(m=>{
+      const row=el('div','m'),cls=k=>m.w?(m.w===k?'w':'l'):'';
+      row.append(el('i','',m.no),el('span',cls(1),m.a),el('span',cls(2),m.b));$('list').append(row);
+    });
+  });
+}
+const es=new EventSource("https://ashiken-nanko-default-rtdb.asia-southeast1.firebasedatabase.app/live.json");
+es.addEventListener('put',e=>{const p=JSON.parse(e.data);if(p.path==='/')show(p.data);});
+es.onerror=()=>{$('st').textContent='接続が切れました。つなぎ直しています…';};
+</script></body></html>
